@@ -1,0 +1,1261 @@
+﻿@model CoffeeShopManagement.ViewModels.POSViewModel
+
+@{
+    ViewData["Title"] = "POS - Bán hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+
+    body {
+        background: #f5f6fa;
+        font-family: 'Segoe UI',sans-serif;
+    }
+
+    /* HEADER */
+
+    .pos-header {
+        background: white;
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.08);
+    }
+
+    /* TABLE */
+
+    .table-panel {
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        overflow: hidden;
+    }
+
+    .table-header {
+        background: #212529;
+        color: white;
+        padding: 15px;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .table-body {
+        padding: 15px;
+    }
+
+    .table-btn {
+        width: 100%;
+        margin-bottom: 10px;
+        border-radius: 12px;
+        height: 65px;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+        .table-btn:hover {
+            transform: translateY(-2px);
+        }
+
+    .table-free {
+        background: #198754;
+        color: white;
+    }
+
+    .table-busy {
+        background: #dc3545;
+        color: white;
+    }
+
+    .table-selected {
+        border: 3px solid #0d6efd;
+    }
+
+    /* PRODUCT */
+
+    .product-panel {
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        padding: 20px;
+    }
+
+    .product-card {
+        border: none;
+        border-radius: 18px;
+        transition: .25s;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0,0,0,.18);
+        }
+
+    .product-img {
+        height: 190px;
+        object-fit: cover;
+    }
+
+    .price {
+        color: #dc3545;
+        font-size: 23px;
+        font-weight: bold;
+    }
+
+    .category-btn {
+        margin-right: 6px;
+        margin-bottom: 8px;
+    }
+
+    /* CART */
+
+    .cart-panel {
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        overflow: hidden;
+        min-height: 820px;
+    }
+
+    .cart-header {
+        background: #198754;
+        color: white;
+        padding: 18px;
+    }
+
+    .cart-item {
+        border-bottom: 1px dashed #ddd;
+        padding: 12px 0;
+    }
+
+    .cart-total {
+        color: red;
+        font-size: 32px;
+        font-weight: bold;
+    }
+
+    .search-box {
+        border-radius: 50px;
+    }
+
+    .modal-product img {
+        border-radius: 15px;
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+    }
+
+</style>
+
+<div class="pos-header">
+
+    <div class="row align-items-center">
+
+        <div class="col-md-6">
+
+            <h2 class="fw-bold">
+
+                <i class="fa-solid fa-mug-hot text-warning"></i>
+
+                Coffee Shop POS
+
+            </h2>
+
+            <small class="text-muted">
+
+                Coffee • Milk Tea • Bakery
+
+            </small>
+
+        </div>
+
+        <div class="col-md-6 text-end">
+
+            <h5>
+
+                <i class="fa-solid fa-user"></i>
+
+                @User.Identity!.Name
+
+            </h5>
+
+            <div class="text-muted">
+
+                @DateTime.Now.ToString("dddd, dd/MM/yyyy HH:mm")
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <!-- LEFT -->
+
+    <div class="col-lg-2">
+
+        <div class="table-panel">
+
+            <div class="table-header">
+
+                <i class="fa-solid fa-table"></i>
+
+                DANH SÁCH BÀN
+
+            </div>
+
+            <div class="table-body">
+
+                @foreach (var table in Model.Tables)
+                {
+                    bool selected = Model.CurrentTableId == table.TableId;
+
+                    var css = "table-free";
+
+                    if (table.Status == TableStatus.Serving)
+                    {
+                        css = "table-busy";
+                    }
+
+                    <form asp-action="SelectTable"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@table.TableId" />
+
+                        <button class="btn table-btn @css @(selected?"table-selected":"")">
+
+                            <div>
+
+                                <i class="fa-solid fa-chair"></i>
+
+                                <strong>
+
+                                    @table.TableName
+
+                                </strong>
+
+                            </div>
+
+                            @if (table.Status == TableStatus.Serving)
+                            {
+                                <span class="badge bg-light text-danger">
+
+                                    Đang phục vụ
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-success">
+
+                                    Trống
+
+                                </span>
+                            }
+
+                        </button>
+
+                    </form>
+
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CENTER -->
+
+    <div class="col-lg-7">
+
+        <div class="product-panel">
+
+            @if (Model.CurrentTableId != null)
+            {
+                var current = Model.Tables.FirstOrDefault(x => x.TableId == Model.CurrentTableId);
+
+                <div class="alert alert-success">
+
+                    <h5>
+
+                        <i class="fa-solid fa-circle-check"></i>
+
+                        Đang phục vụ
+
+                        <strong>
+
+                            @current?.TableName
+
+                        </strong>
+
+                    </h5>
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    Vui lòng chọn bàn trước.
+
+                </div>
+            }
+            <!-- SEARCH -->
+
+            <form method="get">
+
+                <div class="input-group mb-4">
+
+                    <input type="text"
+                           class="form-control search-box"
+                           name="keyword"
+                           value="@Model.Keyword"
+                           placeholder="🔍 Tìm cà phê, trà sữa, bánh ngọt..." />
+
+                    <button class="btn btn-dark">
+
+                        <i class="fa-solid fa-search"></i>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- CATEGORY -->
+
+            <div class="mb-4">
+
+                <a asp-action="Index"
+                   class="btn @(Model.CategoryId==null?"btn-dark":"btn-outline-dark") category-btn">
+
+                    Tất cả
+
+                </a>
+
+                @foreach (var c in Model.Categories)
+                {
+                    <a asp-action="Index"
+                       asp-route-categoryId="@c.CategoryId"
+                       asp-route-keyword="@Model.Keyword"
+                       class="btn @(Model.CategoryId==c.CategoryId?"btn-dark":"btn-outline-dark") category-btn">
+
+                        @c.CategoryName
+
+                    </a>
+                }
+
+            </div>
+
+            <!-- PRODUCT GRID -->
+
+            <div class="row">
+
+                @if (Model.Products.Any())
+                {
+                    @foreach (var p in Model.Products)
+                    {
+
+                        <div class="col-xl-4 col-md-6 mb-4">
+
+                            <div class="card product-card h-100">
+
+                                @if (!string.IsNullOrEmpty(p.ImageUrl))
+                                {
+                                    <img src="@p.ImageUrl"
+                                         class="product-img card-img-top" />
+                                }
+                                else
+                                {
+                                    <img src="/images/no-image.png"
+                                         class="product-img card-img-top" />
+                                }
+
+                                <div class="card-body">
+
+                                    <span class="badge bg-secondary mb-2">
+
+                                        @p.Category?.CategoryName
+
+                                    </span>
+
+                                    <h5 class="fw-bold">
+
+                                        @p.ProductName
+
+                                    </h5>
+
+                                    @if (!string.IsNullOrEmpty(p.Description))
+                                    {
+                                        <p class="text-muted small">
+
+                                            @p.Description
+
+                                        </p>
+                                    }
+
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+
+                                        <div class="price">
+
+                                            @p.BasePrice.ToString("N0") đ
+
+                                        </div>
+
+                                    </div>
+
+                                    <hr />
+
+                                    @if (Model.CurrentTableId == null)
+                                    {
+                                        <button class="btn btn-secondary w-100"
+                                                disabled>
+
+                                            <i class="fa-solid fa-lock"></i>
+
+                                            Chọn bàn trước
+
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-success w-100 open-product"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#productModal"
+                                                data-id="@p.ProductId"
+                                                data-name="@p.ProductName"
+                                                data-price="@p.BasePrice"
+                                                data-image="@p.ImageUrl">
+
+                                            <i class="fa-solid fa-cart-plus"></i>
+
+                                            Chọn món
+
+                                        </button>
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    }
+                }
+                else
+                {
+
+                    <div class="col-12">
+
+                        <div class="alert alert-warning">
+
+                            <h5>
+
+                                Không tìm thấy sản phẩm.
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+    <!--==================== CART ====================-->
+
+    <div class="col-lg-3">
+
+        <div class="cart-panel">
+
+            <div class="cart-header">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <h5 class="mb-0">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                        GIỎ HÀNG
+
+                    </h5>
+
+                    <span class="badge bg-light text-dark fs-6">
+
+                        @Model.Cart.Count món
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                @if (Model.Cart.Any())
+                {
+                    @foreach (var item in Model.Cart)
+                    {
+
+                        <div class="cart-item">
+
+                            <div class="row">
+
+                                <div class="col-3">
+
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl"
+                                             class="img-fluid rounded shadow-sm" />
+                                    }
+                                    else
+                                    {
+                                        <img src="/images/no-image.png"
+                                             class="img-fluid rounded shadow-sm" />
+                                    }
+
+                                </div>
+
+                                <div class="col-9">
+
+                                    <div class="fw-bold">
+
+                                        @item.ProductName
+
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(item.SizeName))
+                                    {
+                                        <small class="text-primary">
+
+                                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+
+                                            Size:
+
+                                            @item.SizeName
+
+                                        </small>
+
+                                        <br />
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(item.ToppingText))
+                                    {
+                                        <small class="text-success">
+
+                                            <i class="fa-solid fa-cookie-bite"></i>
+
+                                            @item.ToppingText
+
+                                        </small>
+
+                                        <br />
+                                    }
+
+                                    @if (!string.IsNullOrEmpty(item.Note))
+                                    {
+                                        <small class="text-danger">
+
+                                            <i class="fa-solid fa-note-sticky"></i>
+
+                                            @item.Note
+
+                                        </small>
+
+                                        <br />
+                                    }
+
+                                    <small class="text-muted">
+
+                                        @item.Price.ToString("N0") đ
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+
+                                <div>
+
+                                    <button class="btn btn-outline-danger btn-sm btn-minus"
+                                            data-id="@item.ProductId">
+
+                                        <i class="fa-solid fa-minus"></i>
+
+                                    </button>
+
+                                    <span class="mx-2 fw-bold">
+
+                                        @item.Quantity
+
+                                    </span>
+
+                                    <button class="btn btn-outline-success btn-sm btn-plus"
+                                            data-id="@item.ProductId">
+
+                                        <i class="fa-solid fa-plus"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <div>
+
+                                    <strong class="text-danger fs-5">
+
+                                        @item.Total.ToString("N0") đ
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="text-end mt-2">
+
+                                <button class="btn btn-outline-dark btn-sm btn-delete"
+                                        data-id="@item.ProductId">
+
+                                    <i class="fa-solid fa-trash"></i>
+
+                                    Xóa
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    }
+                }
+                else
+                {
+
+                    <div class="text-center mt-5">
+
+                        <i class="fa-solid fa-cart-shopping fa-5x text-secondary"></i>
+
+                        <h5 class="mt-4">
+
+                            Chưa có món nào
+
+                        </h5>
+
+                        <p class="text-muted">
+
+                            Chọn sản phẩm để bắt đầu tạo đơn.
+
+                        </p>
+
+                    </div>
+
+                }
+
+            </div>
+
+            <div class="card-footer bg-white">
+
+                <table class="table table-borderless">
+
+                    <tr>
+
+                        <td>Tạm tính</td>
+
+                        <td class="text-end">
+
+                            @Model.SubTotal.ToString("N0") đ
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Giảm giá</td>
+
+                        <td class="text-end text-success">
+
+                            - @Model.Discount.ToString("N0") đ
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>VAT</td>
+
+                        <td class="text-end">
+
+                            @Model.VAT.ToString("N0") đ
+
+                        </td>
+
+                    </tr>
+
+                </table>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+
+                    <h4>
+
+                        Tổng cộng
+
+                    </h4>
+
+                    <h3 class="cart-total">
+
+                        @Model.GrandTotal.ToString("N0") đ
+
+                    </h3>
+
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+
+                    <button class="btn btn-warning clear-cart">
+
+                        <i class="fa-solid fa-broom"></i>
+
+                        Xóa giỏ hàng
+
+                    </button>
+
+                    <button class="btn btn-success btn-checkout">
+
+                        <i class="fa-solid fa-credit-card"></i>
+
+                        Thanh toán
+
+                    </button>
+
+                    <button class="btn btn-primary">
+
+                        <i class="fa-solid fa-print"></i>
+
+                        In hóa đơn
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<!--==================== PRODUCT MODAL ====================-->
+
+<div class="modal fade"
+     id="productModal"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg rounded-4">
+
+            <div class="modal-header bg-success text-white">
+
+                <h4 class="modal-title">
+
+                    <i class="fa-solid fa-mug-hot"></i>
+
+                    Chọn món
+
+                </h4>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="row">
+
+                    <!-- IMAGE -->
+
+                    <div class="col-md-5">
+
+                        <img id="modalImage"
+                             src=""
+                             class="img-fluid rounded shadow">
+
+                    </div>
+
+                    <!-- INFO -->
+
+                    <div class="col-md-7">
+
+                        <input type="hidden"
+                               id="ProductId" />
+
+                        <h3 id="ProductName"
+                            class="fw-bold mb-3"></h3>
+
+                        <h2 class="text-danger mb-4">
+
+                            <span id="ProductPrice"></span> đ
+
+                        </h2>
+
+                        <hr />
+
+                        <!-- SIZE -->
+
+                        <h5>
+
+                            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+
+                            Chọn Size
+
+                        </h5>
+
+                        @foreach (var size in Model.Sizes)
+                        {
+                            <div class="form-check mb-2">
+
+                                <input class="form-check-input size-radio"
+                                       type="radio"
+                                       name="SizeId"
+                                       value="@size.SizeId"
+                                       data-price="@size.PriceAdjustment">
+
+                                <label class="form-check-label">
+
+                                    @size.SizeName
+
+                                    (+@size.PriceAdjustment.ToString("N0") đ)
+
+                                </label>
+
+                            </div>
+                        }
+
+                        <hr />
+
+                        <!-- TOPPING -->
+
+                        <h5>
+
+                            <i class="fa-solid fa-cookie-bite"></i>
+
+                            Topping
+
+                        </h5>
+
+                        @foreach (var topping in Model.Toppings)
+                        {
+
+                            <div class="form-check mb-2">
+
+                                <input class="form-check-input topping-check"
+                                       type="checkbox"
+                                       value="@topping.ToppingId"
+                                       data-price="@topping.Price">
+
+                                <label class="form-check-label">
+
+                                    @topping.ToppingName
+
+                                    (+@topping.Price.ToString("N0") đ)
+
+                                </label>
+
+                            </div>
+
+                        }
+
+                        <hr />
+
+                        <!-- ĐƯỜNG -->
+
+                        <h5>
+
+                            🍬 Đường
+
+                        </h5>
+
+                        <select class="form-select"
+                                id="Sugar">
+
+                            <option>100%</option>
+
+                            <option>70%</option>
+
+                            <option>50%</option>
+
+                            <option>30%</option>
+
+                            <option>0%</option>
+
+                        </select>
+
+                        <br />
+
+                        <!-- ĐÁ -->
+
+                        <h5>
+
+                            🧊 Đá
+
+                        </h5>
+
+                        <select class="form-select"
+                                id="Ice">
+
+                            <option>100%</option>
+
+                            <option>70%</option>
+
+                            <option>30%</option>
+
+                            <option>Không đá</option>
+
+                        </select>
+
+                        <br />
+
+                        <!-- NOTE -->
+
+                        <h5>
+
+                            Ghi chú
+
+                        </h5>
+
+                        <textarea id="Note"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Ví dụ: Ít đá, ít đường..."></textarea>
+
+                        <br />
+
+                        <div class="alert alert-warning">
+
+                            <div class="d-flex justify-content-between">
+
+                                <strong>
+
+                                    Thành tiền
+
+                                </strong>
+
+                                <h4 class="text-danger">
+
+                                    <span id="FinalPrice"></span> đ
+
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Đóng
+
+                </button>
+
+                <button class="btn btn-success"
+                        id="btnAddOrder">
+
+                    <i class="fa-solid fa-cart-plus"></i>
+
+                    Thêm vào Order
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+@section Scripts {
+
+    <script>
+
+        $(function(){
+
+            //---------------------------------------
+            // Biến toàn cục
+            //---------------------------------------
+
+            let basePrice = 0;
+
+            //---------------------------------------
+            // MỞ MODAL
+            //---------------------------------------
+
+            $(".open-product").click(function(){
+
+                let id=$(this).data("id");
+                let name=$(this).data("name");
+                let price=parseFloat($(this).data("price"));
+                let image=$(this).data("image");
+
+                $("#ProductId").val(id);
+
+                $("#ProductName").text(name);
+
+                $("#ProductPrice").text(price.toLocaleString());
+
+                $("#FinalPrice").text(price.toLocaleString());
+
+                $("#modalImage").attr("src",image);
+
+                basePrice=price;
+
+                $(".size-radio").prop("checked",false);
+
+                $(".topping-check").prop("checked",false);
+
+                $("#Sugar").val("100%");
+
+                $("#Ice").val("100%");
+
+                $("#Note").val("");
+
+            });
+
+            //---------------------------------------
+            // TÍNH GIÁ
+            //---------------------------------------
+
+            function CalculatePrice(){
+
+                let total=basePrice;
+
+                let size=$(".size-radio:checked");
+
+                if(size.length){
+
+                    total+=parseFloat(size.data("price"));
+
+                }
+
+                $(".topping-check:checked").each(function(){
+
+                    total+=parseFloat($(this).data("price"));
+
+                });
+
+                $("#FinalPrice").text(total.toLocaleString());
+
+            }
+
+            //---------------------------------------
+
+            $(".size-radio").change(function(){
+
+                CalculatePrice();
+
+            });
+
+            //---------------------------------------
+
+            $(".topping-check").change(function(){
+
+                CalculatePrice();
+
+            });
+
+            //---------------------------------------
+            // THÊM VÀO ORDER
+            //---------------------------------------
+
+            $("#btnAddOrder").click(function(){
+
+                let toppings=[];
+
+                $(".topping-check:checked").each(function(){
+
+                    toppings.push($(this).val());
+
+                });
+
+                $.ajax({
+
+                    url:"/POS/AddToCart",
+
+                    type:"POST",
+
+                    traditional:true,
+
+                    data:{
+
+                        productId:$("#ProductId").val(),
+
+                        sizeId:$(".size-radio:checked").val(),
+
+                        toppings:toppings,
+
+                        sugar:$("#Sugar").val(),
+
+                        ice:$("#Ice").val(),
+
+                        note:$("#Note").val()
+
+                    },
+
+                    success:function(){
+
+                        $("#productModal").modal("hide");
+
+                        RefreshCart();
+
+                    },
+
+                    error:function(){
+
+                        alert("Không thể thêm sản phẩm.");
+
+                    }
+
+                });
+
+            });
+
+            //---------------------------------------
+            // REFRESH CART
+            //---------------------------------------
+
+            function RefreshCart(){
+
+                $("#CartContainer").load("/POS/Cart");
+
+            }
+
+            //---------------------------------------
+            // TĂNG
+            //---------------------------------------
+
+            $(document).on("click",".btn-plus",function(){
+
+                $.post("/POS/Increase",
+                {
+                    id:$(this).data("id")
+                },
+                function(){
+
+                    RefreshCart();
+
+                });
+
+            });
+
+            //---------------------------------------
+            // GIẢM
+            //---------------------------------------
+
+            $(document).on("click",".btn-minus",function(){
+
+                $.post("/POS/Decrease",
+                {
+                    id:$(this).data("id")
+                },
+                function(){
+
+                    RefreshCart();
+
+                });
+
+            });
+
+            //---------------------------------------
+            // XÓA
+            //---------------------------------------
+
+            $(document).on("click",".btn-delete",function(){
+
+                if(!confirm("Xóa món này?"))
+                    return;
+
+                $.post("/POS/Delete",
+                {
+                    id:$(this).data("id")
+                },
+                function(){
+
+                    RefreshCart();
+
+                });
+
+            });
+
+            //---------------------------------------
+            // XÓA GIỎ
+            //---------------------------------------
+
+            $(".clear-cart").click(function(){
+
+                if(!confirm("Xóa toàn bộ?"))
+                    return;
+
+                $.post("/POS/ClearCart",
+
+                function(){
+
+                    RefreshCart();
+
+                });
+
+            });
+
+            //---------------------------------------
+            // CHECKOUT
+            //---------------------------------------
+
+            $(".btn-checkout").click(function(){
+
+                if(!confirm("Xác nhận thanh toán?"))
+                    return;
+
+                $.post("/POS/Checkout",
+
+                function(){
+
+                    alert("Thanh toán thành công.");
+
+                    RefreshCart();
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+}

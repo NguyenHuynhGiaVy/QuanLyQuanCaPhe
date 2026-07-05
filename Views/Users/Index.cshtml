@@ -1,0 +1,140 @@
+﻿@model IEnumerable<CoffeeShopManagement.ViewModels.UserViewModel>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-dark text-white">
+
+        <h4>
+
+            <i class="fa-solid fa-users"></i>
+
+            Quản lý tài khoản
+
+        </h4>
+
+    </div>
+
+    <div class="card-body">
+
+        <form method="get" class="row mb-3">
+
+            <div class="col-md-4">
+                <input name="keyword"
+                       class="form-control"
+                       placeholder="Tìm theo tên hoặc email..." />
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100">
+                    <i class="fa-solid fa-search"></i> Tìm
+                </button>
+            </div>
+
+        </form>
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th>Họ tên</th>
+
+                    <th>Email</th>
+
+                    <th>SĐT</th>
+
+                    <th>Role</th>
+
+                    <th>Trạng thái</th>
+
+                    <th width="200">
+
+                        Thao tác
+
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.FullName</td>
+
+                        <td>@item.Email</td>
+
+                        <td>@item.PhoneNumber</td>
+
+                        <td>
+
+                            <span class="badge bg-primary">
+
+                                @item.Role
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">
+
+                                    Hoạt động
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+
+                                    Khóa
+
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <a class="btn btn-warning btn-sm">
+
+                                <i class="fa fa-edit"></i>
+
+                            </a>
+
+                            <a class="btn btn-info btn-sm">
+
+                                <i class="fa fa-user-shield"></i>
+
+                            </a>
+
+                            <a class="btn btn-danger btn-sm">
+
+                                <i class="fa fa-lock"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

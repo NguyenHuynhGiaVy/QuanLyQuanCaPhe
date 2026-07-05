@@ -1,0 +1,303 @@
+﻿@using Microsoft.AspNetCore.Identity
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Coffee Shop Management</title>
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+
+    <!-- Site CSS -->
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <style>
+
+        body {
+            background: #f8f5f2;
+            background-image: url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1920&q=80");
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        .page-overlay{
+            background:rgba(255,255,255,.90);
+            min-height:100vh;
+        }
+
+        .navbar{
+
+            background:#3E2723 !important;
+
+            box-shadow:0 3px 10px rgba(0,0,0,.15);
+
+        }
+
+        .navbar-brand{
+
+            color:#fff !important;
+
+            font-size:24px;
+
+            font-weight:bold;
+
+        }
+
+        .navbar-brand i{
+
+            color:#ffc107;
+
+        }
+
+        .nav-link{
+
+            color:#fff !important;
+
+            margin-left:10px;
+
+            transition:.3s;
+
+            font-weight:500;
+
+        }
+
+        .nav-link:hover{
+
+            color:#ffc107 !important;
+
+        }
+
+        main{
+
+            min-height:75vh;
+
+            padding-top:30px;
+
+            padding-bottom:30px;
+
+        }
+
+        .footer{
+
+            background:#3E2723;
+
+            color:white;
+
+            padding:25px;
+
+            text-align:center;
+
+        }
+
+        .footer h5{
+
+            color:#ffc107;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="page-overlay">
+
+        <header>
+
+            <nav class="navbar navbar-expand-lg navbar-dark">
+
+                <div class="container">
+
+                    <a class="navbar-brand"
+                       asp-controller="Home"
+                       asp-action="Index">
+
+                        <i class="fa-solid fa-mug-hot"></i>
+
+                        Coffee Shop
+
+                    </a>
+
+                    <button class="navbar-toggler"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#navbar">
+
+                        <span class="navbar-toggler-icon"></span>
+
+                    </button>
+
+                    <div class="collapse navbar-collapse"
+                         id="navbar">
+
+                        <ul class="navbar-nav me-auto">
+
+                            <li class="nav-item">
+
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Index">
+
+                                    <i class="fa-solid fa-house"></i>
+
+                                    Trang chủ
+
+                                </a>
+
+                            </li>
+
+                        </ul>
+
+                        <ul class="navbar-nav">
+
+                            @if (User.Identity!.IsAuthenticated)
+                            {
+
+                                <li class="nav-item">
+
+                                    <span class="nav-link">
+
+                                        <i class="fa-solid fa-user"></i>
+
+                                        Xin chào
+
+                                        <b>@User.Identity.Name</b>
+
+                                    </span>
+
+                                </li>
+
+                                <li class="nav-item">
+
+                                    <form asp-controller="Account"
+                                           asp-action="Logout"
+                                           method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button class="btn btn-link nav-link">
+
+                                            <i class="fa-solid fa-right-from-bracket"></i>
+
+                                            Đăng xuất
+
+                                        </button>
+
+                                    </form>
+
+                                </li>
+
+                            }
+                            else
+                            {
+
+                                <li class="nav-item">
+
+                                    <a class="nav-link"
+                                       asp-controller="Account"
+                                       asp-action="Login">
+
+                                        <i class="fa-solid fa-right-to-bracket"></i>
+
+                                        Đăng nhập
+
+                                    </a>
+
+                                </li>
+
+                                <li class="nav-item">
+
+                                    <a class="nav-link"
+                                       asp-controller="Account"
+                                       asp-action="Register">
+
+                                        <i class="fa-solid fa-user-plus"></i>
+
+                                        Đăng ký
+
+                                    </a>
+
+                                </li>
+
+                            }
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </nav>
+
+        </header>
+
+        <div class="container">
+
+            <main>
+
+                @RenderBody()
+
+            </main>
+
+        </div>
+
+        <footer class="footer">
+
+            <div class="container">
+
+                <h5>
+
+                    <i class="fa-solid fa-mug-hot"></i>
+
+                    Coffee Shop Management System
+
+                </h5>
+
+                <p>
+
+                    Quản lý Quán Cà Phê • Trà Sữa • Sinh Tố • Đồ Ăn Vặt
+
+                </p>
+
+                <small>
+
+                    © 2026 Gia Vỹ Coffee POS - ASP.NET Core MVC
+
+                </small>
+
+            </div>
+
+        </footer>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/all.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

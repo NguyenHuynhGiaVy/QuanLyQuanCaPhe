@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - Coffee POS</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+
+    <style>
+
+        body {
+            overflow-x: hidden;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: #2C3E50;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 20px;
+            font-size: 25px;
+            font-weight: bold;
+            text-align: center;
+            background: #1B2631;
+        }
+
+            .logo i {
+                color: #ffc107;
+            }
+
+        .sidebar a {
+            display: block;
+            padding: 14px 22px;
+            color: white;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+            .sidebar a:hover {
+                background: #34495E;
+                padding-left: 30px;
+            }
+
+        .sidebar i {
+            width: 28px;
+        }
+
+        .topbar {
+            margin-left: 260px;
+            height: 70px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        .user {
+            font-weight: bold;
+        }
+
+        .card-dashboard {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,.08);
+            transition: .3s;
+        }
+
+            .card-dashboard:hover {
+                transform: translateY(-5px);
+            }
+
+    </style>
+
+</head>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Thành công',
+            text: '@TempData["Success"]'
+        });
+    </script>
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'Lỗi',
+            text: '@TempData["Error"]'
+        });
+    </script>
+}
+
+<body>
+
+    <div class="sidebar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-mug-hot"></i>
+
+            Coffee POS
+
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Dashboard">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Dashboard
+
+        </a>
+
+        <a asp-controller="Users"
+           asp-action="Index">
+
+            <i class="fa-solid fa-users-gear"></i>
+
+            Quản lý tài khoản
+
+        </a>
+
+        <a asp-controller="Category"
+           asp-action="Index">
+
+            <i class="fa-solid fa-list"></i>
+
+            Danh mục
+
+        </a>
+
+        <a asp-controller="Product"
+           asp-action="Index">
+
+            <i class="fa-solid fa-mug-hot"></i>
+
+            Sản phẩm
+
+        </a>
+
+        <a asp-controller="Size"
+           asp-action="Index">
+
+            <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+
+            Size
+
+        </a>
+
+        <a asp-controller="Topping"
+           asp-action="Index">
+
+            <i class="fa-solid fa-cookie-bite"></i>
+
+            Topping
+
+        </a>
+
+        <a asp-controller="Table"
+           asp-action="Index">
+
+            <i class="fa-solid fa-table"></i>
+
+            Bàn
+
+        </a>
+
+        <a asp-controller="Employee"
+           asp-action="Index">
+
+            <i class="fa-solid fa-users"></i>
+
+            Nhân viên
+
+        </a>
+
+        <a asp-controller="Order"
+           asp-action="Index">
+
+            <i class="fa-solid fa-cart-shopping"></i>
+
+            Đơn hàng
+
+        </a>
+
+        <a asp-controller="POS"
+           asp-action="Index">
+
+            <i class="fa-solid fa-cash-register"></i>
+
+            POS
+
+        </a>
+
+        <a asp-controller="Kitchen"
+           asp-action="Index"
+           class="nav-link">
+
+            <i class="fa-solid fa-mug-hot"></i>
+
+            Pha Chế
+
+        </a>
+
+        <hr />
+
+        <form asp-controller="Account"
+              asp-action="Logout"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button class="btn text-white w-100 text-start">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Đăng xuất
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="topbar">
+
+        <div>
+
+            <h4>@ViewData["Title"]</h4>
+
+        </div>
+
+        <div>
+
+            <button class="btn btn-light me-2">
+
+                <i class="fa-solid fa-bell"></i>
+
+                <span class="badge bg-danger">3</span>
+
+            </button>
+
+            <span id="clock"></span>
+
+            &nbsp;&nbsp;
+
+            <b>@User.Identity?.Name</b>
+
+        </div>
+        <button class="btn btn-dark" id="darkMode">
+
+            🌙
+           
+        </button>
+
+    </div>
+
+    <div class="content">
+
+        @RenderBody()
+
+    </div>
+
+    @RenderSection("Scripts", false)
+    <script>
+
+        function updateClock(){
+
+        const d=new Date();
+
+        $("#clock").html(d.toLocaleTimeString());
+
+        }
+
+        setInterval(updateClock,1000);
+
+        updateClock();
+
+        $("#darkMode").click(function(){
+
+            $("body").toggleClass("bg-dark text-white");
+
+            $(".card").toggleClass("bg-secondary text-white");
+
+            });
+
+    </script>
+
+
+</body>
+
+</html>

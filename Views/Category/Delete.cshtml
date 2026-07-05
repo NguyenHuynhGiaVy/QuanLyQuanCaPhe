@@ -1,0 +1,47 @@
+﻿@model CoffeeShopManagement.Models.Category
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-danger text-white">
+
+        <h4>Xóa Danh mục</h4>
+
+    </div>
+
+    <div class="card-body">
+
+        <h5>
+
+            Bạn có chắc muốn xóa
+
+            <strong>@Model.CategoryName</strong>?
+
+        </h5>
+
+        <form asp-action="Delete">
+
+            <input type="hidden"
+                   asp-for="CategoryId" />
+
+            <button class="btn btn-danger">
+
+                Xóa
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Hủy
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>

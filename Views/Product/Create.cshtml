@@ -1,0 +1,209 @@
+﻿@model CoffeeShopManagement.Models.Product
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Thêm sản phẩm";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-success text-white">
+
+        <h3 class="mb-0">
+
+            <i class="fa-solid fa-plus"></i>
+
+            Thêm sản phẩm
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <form asp-action="Create"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="row">
+
+                <!-- LEFT -->
+
+                <div class="col-md-8">
+
+                    <div class="mb-3">
+
+                        <label asp-for="ProductCode" class="form-label">
+                            Mã sản phẩm
+                        </label>
+
+                        <input asp-for="ProductCode"
+                               class="form-control"
+                               placeholder="VD: CF001" />
+
+                        <span asp-validation-for="ProductCode"
+                              class="text-danger"></span>
+
+                        <label class="form-label">
+
+                            Tên sản phẩm
+
+                        </label>
+
+                        <input asp-for="ProductName"
+                               class="form-control" />
+
+                        <span asp-validation-for="ProductName"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Danh mục
+
+                        </label>
+
+                        <select asp-for="CategoryId"
+                                asp-items="ViewBag.CategoryId"
+                                class="form-select">
+
+                            <option value="">-- Chọn danh mục --</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Giá cơ bản
+
+                        </label>
+
+                        <input asp-for="BasePrice"
+                               class="form-control"
+                               type="number"
+                               min="0" />
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Mô tả
+
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  rows="5"
+                                  class="form-control">
+                        </textarea>
+
+                    </div>
+
+                    @* <div class="form-check">
+
+                        @* <input asp-for="IsActive" *@
+                               @* class="form-check-input" /> *@
+
+                        @* <label asp-for="IsActive" *@
+                               @* class="form-check-label"> *@
+
+                           @*  Đang kinh doanh *@
+
+                        @* </label> *@
+
+                    @* </div> *@ 
+
+                </div>
+
+                <!-- RIGHT -->
+
+                <div class="col-md-4">
+
+                    <div class="text-center">
+
+                        <img id="previewImage"
+                             src="/images/no-image.png"
+                             class="img-fluid rounded shadow mb-3"
+                             style="height:250px;object-fit:cover;" />
+
+                    </div>
+
+                    <label class="form-label">
+
+                        Hình ảnh
+
+                    </label>
+
+                    <input type="file"
+                           name="ImageFile"
+                           class="form-control"
+                           accept="image/*"
+                           id="ImageFile" />
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <button class="btn btn-success">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Lưu
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Quay lại
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        $("#ImageFile").change(function () {
+
+            let file=this.files[0];
+
+            if(file)
+            {
+                let reader=new FileReader();
+
+                reader.onload=function(e)
+                {
+                    $("#previewImage").attr("src",e.target.result);
+                }
+
+                reader.readAsDataURL(file);
+            }
+
+        });
+
+    </script>
+
+}

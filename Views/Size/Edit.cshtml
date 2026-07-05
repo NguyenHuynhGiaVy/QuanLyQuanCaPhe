@@ -1,0 +1,111 @@
+﻿@model CoffeeShopManagement.Models.Size
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Cập nhật Size";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-warning">
+
+        <h3 class="mb-0">
+
+            <i class="fa-solid fa-pen"></i>
+
+            Cập nhật Size
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden"
+                   asp-for="SizeId" />
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="SizeName"
+                       class="form-label">
+
+                    Tên Size
+
+                </label>
+
+                <input asp-for="SizeName"
+                       class="form-control" />
+
+                <span asp-validation-for="SizeName"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="PriceAdjustment"
+                       class="form-label">
+
+                    Giá cộng thêm
+
+                </label>
+
+                <input asp-for="PriceAdjustment"
+                       class="form-control"
+                       type="number"
+                       min="0"
+                       step="1000" />
+
+                <span asp-validation-for="PriceAdjustment"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="form-check mb-4">
+
+                @* <input asp-for="IsActive"
+                       class="form-check-input" />
+
+                <label asp-for="IsActive"
+                       class="form-check-label"> *@
+
+                    @* Đang sử dụng *@
+
+               @*  </label> *@
+
+            </div>
+
+            <button class="btn btn-success">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Cập nhật
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Quay lại
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

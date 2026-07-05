@@ -1,0 +1,346 @@
+﻿@model IEnumerable<CoffeeShopManagement.Models.Product>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Sản phẩm";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h3 class="mb-0">
+
+                <i class="fa-solid fa-mug-hot"></i>
+
+                Quản lý Sản phẩm
+
+            </h3>
+
+            <a asp-action="Create"
+               class="btn btn-light">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Thêm sản phẩm
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <form method="get">
+
+            <div class="row mb-4">
+
+                <div class="col-md-5">
+
+                    <input type="text"
+                           name="keyword"
+                           value="@ViewBag.Keyword"
+                           class="form-control"
+                           placeholder="🔍 Tìm tên sản phẩm..." />
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <select name="categoryId"
+                            class="form-select">
+
+                        <option value="">
+
+                            -- Tất cả danh mục --
+
+                        </option>
+
+                        @foreach (var c in ViewBag.Categories)
+                        {
+                            if (ViewBag.CategoryId != null &&
+                            ViewBag.CategoryId == (int?)c.CategoryId)
+                            {
+                                <option selected
+                                        value="@c.CategoryId">
+
+                                    @c.CategoryName
+
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@c.CategoryId">
+
+                                    @c.CategoryName
+
+                                </option>
+                            }
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button class="btn btn-dark w-100">
+
+                        <i class="fa-solid fa-search"></i>
+
+                        Tìm kiếm
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th width="80">
+
+                        Ảnh
+
+                    </th>
+
+                    <th>
+
+                        Tên sản phẩm
+
+                    </th>
+
+                    <th>
+
+                        Danh mục
+
+                    </th>
+
+                    <th width="140">
+
+                        Giá
+
+                    </th>
+
+                    <th width="100">
+
+                        Variant
+
+                    </th>
+
+                    <th width="120">
+
+                        Trạng thái
+
+                    </th>
+
+                    <th width="170">
+
+                        Thao tác
+
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+
+                    <tr>
+
+                        <td class="text-center">
+
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl"
+                                     width="60"
+                                     height="60"
+                                     style="object-fit:cover;border-radius:10px;" />
+                            }
+                            else
+                            {
+                                <img src="/images/no-image.png"
+                                     width="60"
+                                     height="60"
+                                     style="object-fit:cover;border-radius:10px;" />
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <strong>
+
+                                @item.ProductName
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            @item.Category?.CategoryName
+
+                        </td>
+
+                        <td class="text-danger fw-bold">
+
+                            @item.BasePrice.ToString("N0") đ
+
+                        </td>
+
+                        <td class="text-center">
+
+                            @(item.ProductVariants?.Count ?? 0)
+
+                        </td>
+
+                        <td>
+
+                            @* @if (item.IsActive) *@
+                            @* {
+                                <span class="badge bg-success"> *@
+
+                                    Hoạt động
+
+                              @*   </span>
+                            } *@
+                            @* else
+                            {
+                                <span class="badge bg-secondary">
+
+                                    Ngừng bán
+
+                                </span>
+                            } *@
+
+                        </td>
+
+                        <td>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@item.ProductId"
+                               class="btn btn-warning btn-sm">
+
+                                <i class="fa-solid fa-pen"></i>
+
+                            </a>
+
+                            <button class="btn btn-danger btn-sm btnDelete"
+                                    data-id="@item.ProductId">
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+@section Scripts {
+
+    <script>
+
+        $(".btnDelete").click(function(){
+
+            let id=$(this).data("id");
+
+            Swal.fire({
+
+                title:"Bạn có chắc?",
+
+                text:"Sản phẩm sẽ bị xóa!",
+
+                icon:"warning",
+
+                showCancelButton:true,
+
+                confirmButtonText:"Xóa",
+
+                cancelButtonText:"Hủy"
+
+            }).then((result)=>{
+
+                if(result.isConfirmed)
+                {
+
+                    $.ajax({
+
+                        url:"/Product/Delete",
+
+                        type:"POST",
+
+                        data:{
+                            id:id
+                        },
+
+                        success:function(rs)
+                        {
+
+                            if(rs.success)
+                            {
+
+                                Swal.fire({
+
+                                    icon:"success",
+
+                                    title:"Thành công",
+
+                                    text:rs.message
+
+                                }).then(()=>{
+
+                                    location.reload();
+
+                                });
+
+                            }
+                            else
+                            {
+
+                                Swal.fire({
+
+                                    icon:"error",
+
+                                    title:"Lỗi",
+
+                                    text:rs.message
+
+                                });
+
+                            }
+
+                        }
+
+                    });
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+}

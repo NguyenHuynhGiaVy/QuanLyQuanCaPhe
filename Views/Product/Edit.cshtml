@@ -1,0 +1,183 @@
+﻿@model CoffeeShopManagement.Models.Product
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Cập nhật sản phẩm";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-warning">
+
+        <h3>
+
+            <i class="fa-solid fa-pen"></i>
+
+            Cập nhật sản phẩm
+
+        </h3>
+
+    </div>
+
+    <div class="card-body">
+
+        <form asp-action="Edit"
+              method="post"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   asp-for="ProductId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-8">
+
+                    <div class="mb-3">
+
+                        <label asp-for="ProductCode" class="form-label">
+                            Mã sản phẩm
+                        </label>
+
+                        <input asp-for="ProductCode"
+                               class="form-control"
+                               placeholder="VD: CF001" />
+
+                        <span asp-validation-for="ProductCode"
+                              class="text-danger"></span>
+
+                        <label>Tên sản phẩm</label>
+
+                        <input asp-for="ProductName"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>Danh mục</label>
+
+                        <select asp-for="CategoryId"
+                                asp-items="ViewBag.CategoryId"
+                                class="form-select">
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>Giá</label>
+
+                        <input asp-for="BasePrice"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>Mô tả</label>
+
+                        <textarea asp-for="Description"
+                                  rows="5"
+                                  class="form-control">
+                        </textarea>
+
+                    </div>
+
+                    <div class="form-check">
+
+                        @* <input asp-for="IsActive" *@
+                               class="form-check-input" />
+
+                        <label class="form-check-label">
+
+                            Đang kinh doanh
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img id="preview"
+                             src="@Model.ImageUrl"
+                             class="img-fluid rounded shadow mb-3"
+                             style="height:250px;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <img id="preview"
+                             src="/images/no-image.png"
+                             class="img-fluid rounded shadow mb-3"
+                             style="height:250px;object-fit:cover;" />
+                    }
+
+                    <input type="file"
+                           name="ImageFile"
+                           id="ImageFile"
+                           class="form-control"
+                           accept="image/*" />
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <button class="btn btn-success">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Cập nhật
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+
+                Quay lại
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        $("#ImageFile").change(function(){
+
+            let file=this.files[0];
+
+            if(file)
+            {
+                let reader=new FileReader();
+
+                reader.onload=function(e)
+                {
+                    $("#preview").attr("src",e.target.result);
+                }
+
+                reader.readAsDataURL(file);
+            }
+
+        });
+
+    </script>
+
+}

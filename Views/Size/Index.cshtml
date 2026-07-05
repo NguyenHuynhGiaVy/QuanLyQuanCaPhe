@@ -1,0 +1,227 @@
+﻿@model IEnumerable<CoffeeShopManagement.Models.Size>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Size";
+}
+<div class="d-flex justify-content-between mb-4">
+
+    <h2>
+
+        <i class="fa-solid fa-up-right-and-down-left-from-center text-primary"></i>
+
+        Quản lý Size
+
+    </h2>
+
+    <a asp-action="Create"
+       class="btn btn-primary">
+
+        <i class="fa-solid fa-plus"></i>
+
+        Thêm Size
+
+    </a>
+
+</div>
+<form method="get">
+
+    <div class="input-group mb-3">
+
+        <input class="form-control"
+               name="keyword"
+               value="@ViewBag.Keyword"
+               placeholder="Tìm Size..." />
+
+        <button class="btn btn-dark">
+
+            <i class="fa-solid fa-search"></i>
+
+        </button>
+
+    </div>
+
+</form>
+<table class="table table-bordered table-hover">
+
+    <thead class="table-dark">
+
+        <tr>
+
+            <th>ID</th>
+
+            <th>Size</th>
+
+            <th>Giá cộng</th>
+
+            <th>Trạng thái</th>
+
+            <th width="180">Thao tác</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr>
+
+                <td>@item.SizeId</td>
+
+                <td>@item.SizeName</td>
+
+                <td class="text-danger fw-bold">
+                    @item.PriceAdjustment.ToString("N0") đ
+                </td>
+
+                <td>
+
+                    @* @if (item.IsActive)
+                    {
+                        <span class="badge bg-success"> *@
+
+                            Hoạt động
+
+                        @* </span>
+                    } *@
+                    @* else
+                    {
+                        <span class="badge bg-secondary">
+
+                            Ẩn
+
+                        </span>
+                    } *@
+
+                </td>
+
+                <td>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.SizeId"
+                       class="btn btn-warning btn-sm">
+
+                        <i class="fa-solid fa-pen"></i>
+
+                    </a>
+
+                    <button class="btn btn-danger btn-sm btnDelete"
+                            data-id="@item.SizeId">
+
+                        <i class="fa-solid fa-trash"></i>
+
+                    </button>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function(){
+
+            $(".btnDelete").click(function(){
+
+                let id=$(this).data("id");
+
+                Swal.fire({
+
+                    title:'Xóa Size?',
+
+                    text:'Bạn sẽ không thể hoàn tác!',
+
+                    icon:'warning',
+
+                    showCancelButton:true,
+
+                    confirmButtonText:'Xóa',
+
+                    cancelButtonText:'Hủy'
+
+                }).then((result)=>{
+
+                    if(result.isConfirmed)
+                    {
+
+                        $.ajax({
+
+                            url:'/Size/Delete',
+
+                            type:'POST',
+
+                            data:{
+                                id:id
+                            },
+
+                            success:function(rs){
+
+                                if(rs.success)
+                                {
+
+                                    Swal.fire({
+
+                                        icon:'success',
+
+                                        title:'Thành công',
+
+                                        text:rs.message
+
+                                    }).then(()=>{
+
+                                        location.reload();
+
+                                    });
+
+                                }
+                                else
+                                {
+
+                                    Swal.fire({
+
+                                        icon:'error',
+
+                                        title:'Lỗi',
+
+                                        text:rs.message
+
+                                    });
+
+                                }
+
+                            },
+
+                            error:function(){
+
+                                Swal.fire({
+
+                                    icon:'error',
+
+                                    title:'Lỗi',
+
+                                    text:'Không thể kết nối tới máy chủ.'
+
+                                });
+
+                            }
+
+                        });
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+}

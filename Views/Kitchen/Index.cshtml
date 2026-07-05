@@ -1,0 +1,162 @@
+﻿@model List<CoffeeShopManagement.Models.Order>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">
+
+        ☕ Kitchen Display
+
+    </h2>
+
+    <div class="row">
+
+        @foreach (var order in Model)
+        {
+
+            <div class="col-lg-4 mb-4">
+
+                <div class="card shadow">
+
+                    <div class="card-header bg-dark text-white">
+
+                        <h4>
+
+                            🪑 @order.Table?.TableName
+
+                        </h4>
+
+                        <small>
+
+                            @order.OrderDate.ToString("HH:mm")
+
+                        </small>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        @foreach (var item in order.OrderDetails)
+                        {
+
+                            <div class="border-bottom pb-2 mb-2">
+
+                                <h5>
+
+                                    @item.Product.ProductName
+
+                                    x @item.Quantity
+
+                                </h5>
+
+                                @if (item.Size != null)
+                                {
+                                    <small>
+
+                                        Size:
+
+                                        @item.Size.SizeName
+
+                                    </small>
+
+                                    <br />
+                                }
+
+                                @if (!string.IsNullOrEmpty(item.Note))
+                                {
+                                    <small>
+
+                                        📝
+
+                                        @item.Note
+
+                                    </small>
+
+                                }
+
+                                <div class="mt-2">
+
+                                    @if (item.Status == "Waiting")
+                                    {
+                                        <button class="btn btn-warning btnPreparing"
+                                                data-id="@item.OrderDetailId">
+
+                                            Đang pha
+
+                                        </button>
+                                    }
+
+                                    @if (item.Status == "Preparing")
+                                    {
+                                        <button class="btn btn-success btnReady"
+                                                data-id="@item.OrderDetailId">
+
+                                            Hoàn thành
+
+                                        </button>
+                                    }
+
+                                    @if (item.Status == "Ready")
+                                    {
+                                        <span class="badge bg-success">
+
+                                            ✔ Đã pha xong
+
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        }
+
+    </div>
+
+</div>
+@section Scripts {
+
+    <script>
+
+        $(".btnPreparing").click(function(){
+
+            $.post("/Kitchen/Preparing",
+            {
+                id:$(this).data("id")
+            },
+            function(){
+
+                location.reload();
+
+            });
+
+        });
+
+        $(".btnReady").click(function(){
+
+            $.post("/Kitchen/Ready",
+            {
+                id:$(this).data("id")
+            },
+            function(){
+
+                location.reload();
+
+            });
+
+        });
+
+    </script>
+
+}

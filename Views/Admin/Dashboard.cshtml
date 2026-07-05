@@ -1,0 +1,188 @@
+﻿@model CoffeeShopManagement.ViewModels.DashboardViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row">
+
+    <div class="col-md-3">
+
+        <div class="card card-dashboard bg-success text-white">
+
+            <div class="card-body">
+
+                <h5>Doanh thu hôm nay</h5>
+
+                <h2>@Model.TodayRevenue.ToString("N0") VNĐ</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card card-dashboard bg-primary text-white">
+
+            <div class="card-body">
+
+                <h5>Đơn hôm nay</h5>
+
+                <h2>@Model.TodayOrders</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card card-dashboard bg-warning">
+
+            <div class="card-body">
+
+                <h5>Khách hàng</h5>
+
+                <h2>@Model.TotalCustomers</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card card-dashboard bg-danger text-white">
+
+            <div class="card-body">
+
+                <h5>Sản phẩm</h5>
+
+                <h2>@Model.TotalProducts</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<br>
+
+<div class="row">
+
+    <div class="col-md-6">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                Biểu đồ doanh thu
+
+            </div>
+
+            <div class="card-body">
+
+                <canvas id="revenueChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                Thông tin hệ thống
+
+            </div>
+
+            <div class="card-body">
+
+                <table class="table">
+
+                    <tr>
+
+                        <td>Nhân viên</td>
+
+                        <td>@Model.TotalEmployees</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Bàn</td>
+
+                        <td>@Model.TotalTables</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Khách hàng</td>
+
+                        <td>@Model.TotalCustomers</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Sản phẩm</td>
+
+                        <td>@Model.TotalProducts</td>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        new Chart(document.getElementById("revenueChart"),{
+
+        type:'line',
+
+        data:{
+
+        labels:["T2","T3","T4","T5","T6","T7","CN"],
+
+        datasets:[{
+
+        label:"Doanh thu",
+
+        data:[8,12,15,10,18,22,25],
+
+        borderWidth:3,
+
+        fill:false
+
+        }]
+
+        }
+
+        });
+
+    </script>
+
+}

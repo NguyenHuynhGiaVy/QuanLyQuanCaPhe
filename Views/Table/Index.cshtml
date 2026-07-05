@@ -1,0 +1,272 @@
+﻿@model IEnumerable<CoffeeShopManagement.Models.Table>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Bàn";
+}
+<style>
+
+    .table-card {
+        border: none;
+        border-radius: 18px;
+        transition: .3s;
+    }
+
+        .table-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.15);
+        }
+
+    .table-icon {
+        font-size: 55px;
+    }
+
+</style>
+<div class="d-flex justify-content-between mb-4">
+
+    <h2>
+
+        <i class="fa-solid fa-chair text-primary"></i>
+
+        Quản lý Bàn
+
+    </h2>
+
+    <a asp-action="Create"
+       class="btn btn-primary">
+
+        <i class="fa-solid fa-plus"></i>
+
+        Thêm bàn
+
+    </a>
+
+</div>
+<form method="get">
+
+    <div class="input-group mb-4">
+
+        <input class="form-control"
+               name="keyword"
+               value="@ViewBag.Keyword"
+               placeholder="Tìm tên bàn..." />
+
+        <button class="btn btn-dark">
+
+            <i class="fa-solid fa-search"></i>
+
+        </button>
+
+    </div>
+
+</form>
+<div class="row">
+
+    @foreach (var item in Model)
+    {
+
+        string color = "secondary";
+
+        string text = "";
+
+        string icon = "";
+
+        switch (item.Status)
+        {
+            case TableStatus.Empty:
+
+                color = "success";
+                text = "Trống";
+                icon = "fa-chair";
+                break;
+
+            case TableStatus.Serving:
+
+                color = "danger";
+                text = "Đang phục vụ";
+                icon = "fa-mug-hot";
+                break;
+
+            case TableStatus.Reserved:
+
+                color = "warning";
+                text = "Đã đặt";
+                icon = "fa-calendar-check";
+                break;
+
+            case TableStatus.Cleaning:
+
+                color = "info";
+                text = "Đang vệ sinh";
+                icon = "fa-broom";
+                break;
+        }
+
+        <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+
+            <div class="card table-card shadow">
+
+                <div class="card-body text-center">
+
+                    <i class="fa-solid @icon table-icon text-@color"></i>
+
+                    <h3 class="mt-3">
+
+                        @item.TableName
+
+                    </h3>
+
+                    <span class="badge bg-@color">
+
+                        @text
+
+                    </span>
+
+                    <hr />
+
+                    <p>
+
+                        <i class="fa-solid fa-users"></i>
+
+                        @item.Capacity người
+
+                    </p>
+
+                    <p>
+
+                        <i class="fa-solid fa-location-dot"></i>
+
+                        @item.Area
+
+                    </p>
+
+                    @if (item.IsActive)
+                    {
+                        <span class="badge bg-success">
+
+                            Đang hoạt động
+
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+
+                            Đã khóa
+
+                        </span>
+                    }
+
+                    <hr />
+
+                    <a asp-action="Edit"
+                       asp-route-id="@item.TableId"
+                       class="btn btn-warning">
+
+                        <i class="fa-solid fa-pen"></i>
+
+                    </a>
+
+                    <button class="btn btn-danger btnDelete"
+                            data-id="@item.TableId">
+
+                        <i class="fa-solid fa-trash"></i>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    }
+
+</div>
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function(){
+
+            $(".btnDelete").click(function(){
+
+                let id=$(this).data("id");
+
+                Swal.fire({
+
+                    title:"Xóa bàn?",
+
+                    text:"Bạn sẽ không thể hoàn tác!",
+
+                    icon:"warning",
+
+                    showCancelButton:true,
+
+                    confirmButtonText:"Xóa",
+
+                    cancelButtonText:"Hủy"
+
+                }).then((result)=>{
+
+                    if(result.isConfirmed)
+                    {
+
+                        $.ajax({
+
+                            url:"/Table/Delete",
+
+                            type:"POST",
+
+                            data:{id:id},
+
+                            success:function(rs){
+
+                                if(rs.success)
+                                {
+
+                                    Swal.fire({
+
+                                        icon:"success",
+
+                                        title:"Thành công",
+
+                                        text:rs.message
+
+                                    }).then(()=>{
+
+                                        location.reload();
+
+                                    });
+
+                                }
+                                else
+                                {
+
+                                    Swal.fire({
+
+                                        icon:"error",
+
+                                        title:"Lỗi",
+
+                                        text:rs.message
+
+                                    });
+
+                                }
+
+                            }
+
+                        });
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+}
